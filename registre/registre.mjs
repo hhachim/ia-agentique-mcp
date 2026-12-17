@@ -1,10 +1,13 @@
 // Un registre MCP, en lecture seule. Usage : node registre/registre.mjs [port]
-// Écrit pour la formation. Il manque deux choses pour que Copilot puisse le lire : l'exercice 3 dit lesquelles.
+// Écrit pour la formation.
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 const serveurs = JSON.parse(readFileSync(new URL('./serveurs.json', import.meta.url), 'utf8'));
 const fiche = (server) => ({ server });
+// « numeric » compare 10 et 9 comme des nombres : 1.10.0 vient après 1.9.0.
+const dernier = (nom) => serveurs.filter((s) => s.name === nom)
+  .sort((a, b) => a.version.localeCompare(b.version, 'en', { numeric: true })).at(-1);
 
 /** Rend [code HTTP, corps] pour une adresse. */
 function repondre(chemin) {
@@ -15,7 +18,7 @@ function repondre(chemin) {
   const morceaux = chemin.match(/^\/v0\.1\/servers\/([^/]+)\/versions\/([^/]+)$/);
   if (morceaux) {
     const [nom, version] = morceaux.slice(1).map(decodeURIComponent);
-    const trouve = serveurs.find((s) => s.name === nom && s.version === version);
+    const trouve = version === 'latest' ? dernier(nom) : serveurs.find((s) => s.name === nom && s.version === version);
     if (trouve) return [200, fiche(trouve)];
   }
   return [404, { error: 'introuvable' }];
@@ -23,6 +26,10 @@ function repondre(chemin) {
 
 const port = Number(process.argv[2] ?? 8080);
 createServer((requete, reponse) => {
+  reponse.setHeader('Access-Control-Allow-Origin', '*');
+  reponse.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  reponse.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  if (requete.method === 'OPTIONS') return reponse.writeHead(204).end(); // la question préalable du navigateur
   if (requete.method !== 'GET') return reponse.writeHead(405).end();
   let code = 400;
   let corps = { error: 'adresse illisible' };

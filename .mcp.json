@@ -1,11 +1,21 @@
 {
-  "servers": {
+  "mcpServers": {
     "taches": {
       "type": "stdio",
       "command": "node",
       "args": ["outils-mcp/serveur-taches.mjs"],
-      "env": { "TACHES_JETON": "jeton-exercice-4f9a" },
-      "tools": ["*"]
+      "env": { "TACHES_JETON": "${TACHES_JETON}" },
+      "tools": ["lister_taches", "verifier_jeton"]
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_MCP_JETON}",
+        "X-MCP-Readonly": "true",
+        "X-MCP-Toolsets": "issues"
+      },
+      "tools": ["list_issues", "issue_read"]
     }
   }
 }

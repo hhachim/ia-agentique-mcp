@@ -1,5 +1,6 @@
 {
   "allowedMcpServers": [
-    { "serverName": "taches" }
+    { "serverCommand": ["node", "outils-mcp/serveur-taches.mjs"] },
+    { "serverUrl": "https://api.githubcopilot.com/mcp/" }
   ]
 }
